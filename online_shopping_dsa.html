@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Shopping - DSA Working Model</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#202938}
+  header{background:#183b66;color:white;padding:22px 16px;text-align:center}
+  header h1{margin:0 0 7px;font-size:25px}
+  header p{margin:0;color:#dbeafe;font-size:14px}
+  main{max-width:1050px;margin:22px auto;padding:0 14px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tabs button{flex:1;min-width:130px}
+  button{border:0;border-radius:7px;padding:10px 13px;background:#245a91;color:white;cursor:pointer;font-weight:600}
+  button:hover{filter:brightness(.93)}
+  button.secondary{background:#e2eaf4;color:#183b66}
+  button.danger{background:#b93838}
+  button.active{background:#102b4a;outline:2px solid #8db9e8}
+  .panel{display:none;background:white;border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 2px 10px #172b4d12}
+  .panel.active{display:block}
+  h2{font-size:20px;margin:0 0 12px;color:#183b66}
+  h3{font-size:16px;margin:15px 0 8px}
+  .muted{color:#65748a;font-size:13px}
+  .formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+  label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+  input,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:7px;background:white;font-size:14px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .tablewrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;margin-top:12px;min-width:560px}
+  th,td{text-align:left;padding:10px;border-bottom:1px solid #e5eaf1;font-size:14px}
+  th{background:#edf3fa;color:#183b66}
+  .tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#e7f1ff;color:#1c5488;font-size:12px}
+  .result{margin-top:12px;padding:12px;border-radius:8px;background:#edf7ef;color:#205b32;min-height:42px}
+  .result.error{background:#fff0f0;color:#9c2929}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px}
+  .card{border:1px solid #e2e8f0;border-radius:9px;padding:12px}
+  .card strong{display:block;margin-bottom:6px}
+  .complexity{background:#f6f8fb;border-left:4px solid #4283bd;padding:10px;margin-top:12px;font-size:13px;line-height:1.6}
+  .steps{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .step{padding:8px 10px;background:#edf3fa;border-radius:6px;font-size:13px}
+  footer{text-align:center;color:#738096;font-size:12px;padding:10px 0 25px}
+  @media(max-width:600px){header h1{font-size:21px}.panel{padding:13px}.tabs button{min-width:45%}}
+</style>
+
+<style>
+  /* Readability fix: force dark text on light content areas */
+  body, main, .panel, .card, label, h2, h3, p, td, th,
+  .muted, .complexity, .step, .result, input, select, option {
+    color: #202938 !important;
+  }
+  .muted { color: #526174 !important; }
+  .panel, .card, input, select { background-color: #ffffff; }
+  th { color: #183b66 !important; }
+  header, header h1, header p, button, .tabs button {
+    color: #ffffff !important;
+  }
+  button.secondary { color: #183b66 !important; }
+  .result.error { color: #9c2929 !important; }
+  .result:not(.error) { color: #205b32 !important; }
+</style>
+
+</head>
+<body>
+<header>
+  <h1>ShopSmart – Online Shopping DSA Model</h1>
+  <p>Product management • Searching • Sorting • Complexity comparison</p>
+</header>
+<main>
+  <div class="tabs">
+    <button class="active" data-tab="products">Member 1: Products</button>
+    <button data-tab="search">Member 2: Searching</button>
+    <button data-tab="sort">Member 3: Sorting</button>
+    <button data-tab="compare">Final: Live Comparison</button>
+  </div>
+
+  <section id="products" class="panel active">
+    <h2>1. Product Management – Data Structures</h2>
+    <p class="muted">Products are stored in a JavaScript array. Add, remove and view products here.</p>
+    <div class="formgrid">
+      <div><label for="pname">Product name</label><input id="pname" placeholder="Example: Tablet"></div>
+      <div><label for="pprice">Price (₹)</label><input id="pprice" type="number" min="1" placeholder="Example: 12000"></div>
+      <div><label for="prating">Rating (0–5)</label><input id="prating" type="number" min="0" max="5" step="0.1" value="4"></div>
+      <div><label for="ppop">Popularity (0–100)</label><input id="ppop" type="number" min="0" max="100" value="50"></div>
+      <button id="addBtn">Add product</button>
+    </div>
+    <div class="actions">
+      <button class="secondary" id="resetBtn">Reset sample products</button>
+    </div>
+    <div class="tablewrap">
+      <table><thead><tr><th>ID</th><th>Product</th><th>Price</th><th>Rating</th><th>Popularity</th><th>Action</th></tr></thead><tbody id="productRows"></tbody></table>
+    </div>
+    <div class="complexity">
+      <strong>Data structure comparison</strong><br>
+      Array access: O(1), search: O(n), insertion/deletion at middle: O(n).<br>
+      Linked List search: O(n); insertion/deletion: O(1) when the position/node is already known.<br>
+      Hash Table average search/insert/delete: O(1), worst case: O(n).<br>
+      <strong>Selected:</strong> Array for a simple catalogue; a Hash Table can index product IDs for faster lookup.
+    </div>
+  </section>
+
+  <section id="search" class="panel">
+    <h2>2. Product Searching – Member 2</h2>
+    <p class="muted">Search for a product by its ID or name. Compare Linear Search and Binary Search.</p>
+    <div class="formgrid">
+      <div><label for="searchText">Enter ID or name</label><input id="searchText" placeholder="Example: 103 or Headphones"></div>
+      <div><label for="searchBy">Search field</label><select id="searchBy"><option value="id">Product ID</option><option value="name">Product Name</option></select></div>
+      <div><label for="searchMethod">Algorithm</label><select id="searchMethod"><option value="linear">Linear Search</option><option value="binary">Binary Search</option></select></div>
+      <button id="searchBtn">Search product</button>
+    </div>
+    <div id="searchResult" class="result">Search result will appear here.</div>
+    <div id="searchSteps" class="steps"></div>
+    <div class="complexity">
+      <strong>Time complexity comparison</strong><br>
+      Linear Search – Best O(1), Average O(n), Worst O(n); Space O(1).<br>
+      Binary Search – Best O(1), Average/Worst O(log n); Space O(1) for iterative version.<br>
+      <strong>Note:</strong> Binary Search needs sorted data. This demo sorts a temporary copy before searching.
+    </div>
+  </section>
+
+  <section id="sort" class="panel">
+    <h2>3. Product Sorting – Member 3</h2>
+    <p class="muted">Sort the catalogue by price, rating or popularity. Choose ascending or descending order.</p>
+    <div class="formgrid">
+      <div><label for="sortBy">Sort products by</label><select id="sortBy"><option value="price">Price</option><option value="rating">Rating</option><option value="popularity">Popularity</option><option value="name">Name</option></select></div>
+      <div><label for="sortMethod">Sorting algorithm</label><select id="sortMethod"><option value="quick">Quick Sort</option><option value="merge">Merge Sort</option></select></div>
+      <div><label for="sortOrder">Order</label><select id="sortOrder"><option value="asc">Ascending</option><option value="desc">Descending</option></select></div>
+      <button id="sortBtn">Sort products</button>
+    </div>
+    <div id="sortResult" class="result">Sorted products will appear here.</div>
+    <div class="tablewrap">
+      <table><thead><tr><th>ID</th><th>Product</th><th>Price</th><th>Rating</th><th>Popularity</th></tr></thead><tbody id="sortedRows"></tbody></table>
+    </div>
+    <div class="complexity">
+      <strong>Time and space complexity comparison</strong><br>
+      Quick Sort – Best/Average O(n log n), Worst O(n²); average stack space O(log n).<br>
+      Merge Sort – Best/Average/Worst O(n log n); extra space O(n) for arrays.<br>
+      <strong>Selected:</strong> Quick Sort is usually fast in memory; Merge Sort gives guaranteed O(n log n) time and is stable.
+    </div>
+  </section>
+  <section id="compare" class="panel">
+    <h2>4. Live DSA Performance Comparison</h2>
+    <p class="muted">Run this after adding or deleting products. The same current catalogue is used to test all three project topics.</p>
+    <div class="complexity">
+      <strong>What will be tested?</strong><br>
+      Member 1: Array, Linked List and Hash Table product-ID lookup.<br>
+      Member 2: Linear Search and Binary Search.<br>
+      Member 3: Quick Sort and Merge Sort.<br>
+      The test repeats operations on a larger copy of your current products so the browser can measure the time more clearly.
+    </div>
+    <div class="actions">
+      <button id="runBenchmark">Run full comparison</button>
+      <button class="secondary" id="clearBenchmark">Clear results</button>
+    </div>
+    <div id="benchmarkStatus" class="result">Click “Run full comparison” to measure the algorithms using your current product data.</div>
+    <div id="benchmarkResults"></div>
+    <h3>Execution-time graph</h3>
+    <p class="muted">Bars show measured time in milliseconds. Shorter bars mean faster execution.</p>
+    <div class="card" style="overflow-x:auto">
+      <canvas id="benchmarkChart" width="900" height="360" style="width:100%;max-width:900px;display:block" aria-label="Execution time comparison bar chart"></canvas>
+    </div>
+    <div class="complexity">
+      <strong>How to understand the result</strong><br>
+      The lowest measured time is the fastest in this particular browser test. Very small differences can change between runs because of browser activity and device speed. Big-O time complexity describes how performance grows as the number of products increases, so use both the measured time and complexity when choosing an algorithm.
+    </div>
+    <h3>Final recommended combination</h3>
+    <div id="finalRecommendation" class="result">Your recommended DSA combination will appear after the comparison.</div>
+  </section>
+  <footer>Educational DSA prototype • Data stays in this browser page and resets when refreshed.</footer>
+</main>
+<script>
+const sampleProducts = [
+  {id:101,name:"Laptop",price:55000,rating:4.5,popularity:90},
+  {id:102,name:"Mobile",price:20000,rating:4.2,popularity:95},
+  {id:103,name:"Headphones",price:1500,rating:4.0,popularity:75},
+  {id:104,name:"Keyboard",price:2500,rating:4.7,popularity:60},
+  {id:105,name:"Smart Watch",price:5000,rating:4.3,popularity:85},
+  {id:106,name:"Tablet",price:18000,rating:4.1,popularity:70}
+];
+let products = sampleProducts.map(p=>({...p}));
+const $ = id => document.getElementById(id);
+
+document.querySelectorAll(".tabs button").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+    btn.classList.add("active");
+    $(btn.dataset.tab).classList.add("active");
+  });
+});
+
+function renderProducts(){
+  $("productRows").innerHTML = products.map(p=>`
+    <tr><td>${p.id}</td><td>${escapeHTML(p.name)}</td><td>₹${p.price.toLocaleString("en-IN")}</td>
+    <td>${p.rating.toFixed(1)}</td><td>${p.popularity}</td>
+    <td><button class="danger" onclick="removeProduct(${p.id})">Delete</button></td></tr>`).join("");
+}
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function removeProduct(id){
+  products = products.filter(p=>p.id!==id);
+  renderProducts();
+}
+$("addBtn").addEventListener("click",()=>{
+  const name=$("pname").value.trim(), price=Number($("pprice").value),
+        rating=Number($("prating").value), popularity=Number($("ppop").value);
+  if(!name || !Number.isFinite(price) || price<=0 || !Number.isFinite(rating) || rating<0 || rating>5 || !Number.isFinite(popularity) || popularity<0 || popularity>100){
+    alert("Enter a product name, a positive price, rating from 0 to 5 and popularity from 0 to 100."); return;
+  }
+  const id=products.length ? Math.max(...products.map(p=>p.id))+1 : 101;
+  products.push({id,name,price,rating,popularity});
+  $("pname").value=""; $("pprice").value="";
+  renderProducts();
+});
+$("resetBtn").addEventListener("click",()=>{
+  products=sampleProducts.map(p=>({...p}));
+  renderProducts();
+  $("searchResult").textContent="Search result will appear here.";
+  $("sortResult").textContent="Sorted products will appear here.";
+  $("sortedRows").innerHTML="";
+});
+
+$("searchBtn").addEventListener("click",()=>{
+  const query=$("searchText").value.trim().toLowerCase();
+  const field=$("searchBy").value, method=$("searchMethod").value;
+  if(!query){$("searchResult").className="result error";$("searchResult").textContent="Please enter a product ID or name.";return;}
+  let found=null, checks=0, steps=[];
+  if(method==="linear"){
+    for(const p of products){
+      checks++;
+      steps.push(`Check ${p[field]}`);
+      if(String(p[field]).toLowerCase()===query){found=p;break;}
+    }
+  }else{
+    const arr=[...products].sort((a,b)=>String(a[field]).toLowerCase().localeCompare(String(b[field]).toLowerCase(),undefined,{numeric:true}));
+    let low=0,high=arr.length-1;
+    while(low<=high){
+      const mid=Math.floor((low+high)/2), value=String(arr[mid][field]).toLowerCase();
+      checks++; steps.push(`Middle: ${arr[mid][field]}`);
+      if(value===query){found=arr[mid];break;}
+      if(value<query) low=mid+1; else high=mid-1;
+    }
+  }
+  const box=$("searchResult");
+  box.className="result"+(found?"":" error");
+  box.innerHTML=found
+    ? `<strong>Product found!</strong> ${escapeHTML(found.name)} (ID: ${found.id}) – ₹${found.price.toLocaleString("en-IN")}`
+    : "Product not found.";
+  $("searchSteps").innerHTML=`<span class="tag">${method==="linear"?"Linear Search":"Binary Search"}</span><span class="tag">Comparisons: ${checks}</span>`+
+    steps.map(s=>`<span class="step">${escapeHTML(s)}</span>`).join("");
+});
+
+function compareProducts(a,b,key){
+  if(key==="name") return a.name.localeCompare(b.name);
+  return a[key]-b[key];
+}
+function quickSort(arr,key){
+  if(arr.length<=1)return arr;
+  const pivot=arr[Math.floor(arr.length/2)], left=[],right=[],equal=[];
+  for(const item of arr){
+    const c=compareProducts(item,pivot,key);
+    if(c<0)left.push(item); else if(c>0)right.push(item); else equal.push(item);
+  }
+  return [...quickSort(left,key),...equal,...quickSort(right,key)];
+}
+function mergeSort(arr,key){
+  if(arr.length<=1)return arr;
+  const mid=Math.floor(arr.length/2);
+  const left=mergeSort(arr.slice(0,mid),key), right=mergeSort(arr.slice(mid),key);
+  const out=[]; let i=0,j=0;
+  while(i<left.length && j<right.length){
+    if(compareProducts(left[i],right[j],key)<=0)out.push(left[i++]);
+    else out.push(right[j++]);
+  }
+  return out.concat(left.slice(i),right.slice(j));
+}
+$("sortBtn").addEventListener("click",()=>{
+  const key=$("sortBy").value, method=$("sortMethod").value, order=$("sortOrder").value;
+  let result=method==="quick"?quickSort([...products],key):mergeSort([...products],key);
+  if(order==="desc")result.reverse();
+  $("sortedRows").innerHTML=result.map(p=>`<tr><td>${p.id}</td><td>${escapeHTML(p.name)}</td><td>₹${p.price.toLocaleString("en-IN")}</td><td>${p.rating.toFixed(1)}</td><td>${p.popularity}</td></tr>`).join("");
+  $("sortResult").className="result";
+  $("sortResult").textContent=`Sorted by ${key} using ${method==="quick"?"Quick Sort":"Merge Sort"} in ${order==="asc"?"ascending":"descending"} order.`;
+});
+
+function makeLinkedList(items){
+  let head=null, tail=null;
+  for(const item of items){
+    const node={value:item,next:null};
+    if(!head)head=node; else tail.next=node;
+    tail=node;
+  }
+  return head;
+}
+function linkedListFind(head,id){
+  let node=head;
+  while(node){if(node.value.id===id)return node.value;node=node.next;}
+  return null;
+}
+function timedRun(fn, repeats){
+  const start=performance.now();
+  for(let i=0;i<repeats;i++)fn();
+  return (performance.now()-start)/repeats;
+}
+function timeLabel(ms){
+  if(ms<1)return ms.toFixed(4)+" ms";
+  return ms.toFixed(3)+" ms";
+}
+function benchmarkCard(title, rows, winnerName, note){
+  return `<div class="card"><strong>${title}</strong>
+    ${rows.map(r=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #edf0f5;font-size:13px">
+      <span>${r.name}<br><span class="muted">${r.complexity}</span></span>
+      <b>${timeLabel(r.time)}</b></div>`).join("")}
+    <p style="margin:9px 0 0;font-size:13px;color:#205b32"><b>Fastest measured:</b> ${winnerName}</p>
+    <p class="muted">${note}</p></div>`;
+}
+
+function drawBenchmarkChart(groups){
+  const canvas=$("benchmarkChart");
+  if(!canvas)return;
+  const ctx=canvas.getContext("2d");
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
+  const all=groups.flatMap(g=>g.items.map(i=>i.time));
+  const max=Math.max(...all,0.0001);
+  const left=190,right=30,top=30,bottom=35;
+  const chartW=W-left-right;
+  const rowH=42;
+  let y=top;
+  ctx.font="bold 15px Arial";
+  ctx.fillStyle="#183b66";
+  ctx.fillText("Measured execution time (ms)",left,19);
+  groups.forEach(group=>{
+    ctx.fillStyle="#183b66";
+    ctx.font="bold 15px Arial";
+    ctx.fillText(group.group,left,y+13);
+    y+=20;
+    group.items.forEach(item=>{
+      const barW=Math.max(2,(item.time/max)*(chartW-95));
+      ctx.fillStyle="#e8eef6";
+      ctx.fillRect(left,y,chartW-95,20);
+      ctx.fillStyle="#2878b9";
+      ctx.fillRect(left,y,barW,20);
+      ctx.fillStyle="#202938";
+      ctx.font="13px Arial";
+      ctx.fillText(item.name,12,y+15);
+      ctx.fillText(timeLabel(item.time),left+chartW-85,y+15);
+      y+=rowH;
+    });
+    y+=8;
+  });
+  // Keep labels and bars readable on the fixed-height canvas.
+  if(y>H-5){
+    canvas.height=y+10;
+    drawBenchmarkChart(groups);
+  }
+}
+
+$("runBenchmark").addEventListener("click",()=>{
+  if(products.length===0){
+    $("benchmarkStatus").className="result error";
+    $("benchmarkStatus").textContent="Add at least one product before running the comparison.";
+    return;
+  }
+  $("benchmarkStatus").className="result";
+  $("benchmarkStatus").textContent="Running tests with your current products…";
+
+  // Build a larger test set from the user's current catalogue.
+  const base=products.map(p=>({...p}));
+  const testData=[];
+  const copies=Math.max(1,Math.ceil(1800/base.length));
+  for(let c=0;c<copies;c++){
+    for(const p of base){
+      testData.push({...p,id:p.id+c*100000,name:p.name+" "+c});
+    }
+  }
+  const target=testData[testData.length-1];
+  const repeats=500;
+
+  // Member 1: same product-ID lookup using three data structures.
+  const linked=makeLinkedList(testData);
+  const hash=new Map(testData.map(p=>[p.id,p]));
+  const arrayTime=timedRun(()=>testData.find(p=>p.id===target.id),repeats);
+  const linkedTime=timedRun(()=>linkedListFind(linked,target.id),repeats);
+  const hashTime=timedRun(()=>hash.get(target.id),repeats);
+  const dsRows=[
+    {name:"Array",time:arrayTime,complexity:"Lookup O(n)"},
+    {name:"Linked List",time:linkedTime,complexity:"Lookup O(n)"},
+    {name:"Hash Table",time:hashTime,complexity:"Average lookup O(1)"}
+  ];
+  const dsWinner=[...dsRows].sort((a,b)=>a.time-b.time)[0];
+
+  // Member 2: compare search on the same test data. Binary Search gets sorted data first.
+  const sortedForSearch=[...testData].sort((a,b)=>a.id-b.id);
+  const linearTime=timedRun(()=>{
+    for(let i=0;i<testData.length;i++)if(testData[i].id===target.id)break;
+  },repeats);
+  const binaryTime=timedRun(()=>{
+    let lo=0,hi=sortedForSearch.length-1;
+    while(lo<=hi){
+      const mid=(lo+hi)>>1;
+      if(sortedForSearch[mid].id===target.id)break;
+      if(sortedForSearch[mid].id<target.id)lo=mid+1;else hi=mid-1;
+    }
+  },repeats);
+  const searchRows=[
+    {name:"Linear Search",time:linearTime,complexity:"Average O(n), worst O(n)"},
+    {name:"Binary Search",time:binaryTime,complexity:"O(log n), sorted data required"}
+  ];
+  const searchWinner=[...searchRows].sort((a,b)=>a.time-b.time)[0];
+
+  // Member 3: compare actual Quick Sort and Merge Sort on copies of the same data.
+  const sortKey=$("sortBy").value;
+  const quickTime=timedRun(()=>quickSort([...testData],sortKey),3);
+  const mergeTime=timedRun(()=>mergeSort([...testData],sortKey),3);
+  const sortRows=[
+    {name:"Quick Sort",time:quickTime,complexity:"Average O(n log n), worst O(n²)"},
+    {name:"Merge Sort",time:mergeTime,complexity:"O(n log n) in all cases"}
+  ];
+  const sortWinner=[...sortRows].sort((a,b)=>a.time-b.time)[0];
+
+  $("benchmarkStatus").textContent=`Comparison completed using ${base.length} products from your catalogue, expanded to ${testData.length} test records. Search tests: ${repeats} runs each. Sorting tests: 3 runs each.`;
+  drawBenchmarkChart([
+    {group:"Data Structures",items:dsRows},
+    {group:"Searching",items:searchRows},
+    {group:"Sorting",items:sortRows}
+  ]);
+  $("benchmarkResults").innerHTML=
+    `<div class="cards">
+      ${benchmarkCard("Member 1 – Data Structures",dsRows,dsWinner.name,"Hash Table is generally best for frequent product-ID lookups; arrays are convenient for displaying a catalogue.")}
+      ${benchmarkCard("Member 2 – Searching",searchRows,searchWinner.name,"Binary Search is generally better for large sorted lists. Linear Search also works without sorting.")}
+      ${benchmarkCard("Member 3 – Sorting",sortRows,sortWinner.name,"Quick Sort is often fast on average. Merge Sort has guaranteed O(n log n) time and is stable.")}
+    </div>`;
+  $("finalRecommendation").innerHTML=
+    `<b>Measured winners on this device:</b><br>
+    Data structures: ${dsWinner.name} (${timeLabel(dsWinner.time)})<br>
+    Searching: ${searchWinner.name} (${timeLabel(searchWinner.time)})<br>
+    Sorting: ${sortWinner.name} (${timeLabel(sortWinner.time)})<br><br>
+    <b>Recommended combination for the shopping application:</b> use a Hash Table for product-ID lookup, Binary Search for names/fields that are kept sorted, and Merge Sort when stable, predictable sorting is important. Quick Sort is also a good choice for fast average in-memory sorting. Use an Array/Dynamic Array to display and manage the product catalogue.`;
+});
+$("clearBenchmark").addEventListener("click",()=>{
+  $("benchmarkStatus").className="result";
+  $("benchmarkStatus").textContent="Click “Run full comparison” to measure the algorithms using your current product data.";
+  $("benchmarkResults").innerHTML="";
+  const chartCanvas=$("benchmarkChart");
+  if(chartCanvas){const ctx=chartCanvas.getContext("2d");ctx.clearRect(0,0,chartCanvas.width,chartCanvas.height);ctx.fillStyle="#526174";ctx.font="15px Arial";ctx.fillText("Run the comparison to display the graph.",20,35);}
+  $("finalRecommendation").textContent="Your recommended DSA combination will appear after the comparison.";
+});
+
+renderProducts();
+</script>
+</body>
+</html>
